@@ -1,0 +1,1 @@
+-- No fabricated telemetry is seeded. Register the first user to create the administrator account.

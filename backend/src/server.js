@@ -1,0 +1,18 @@
+require('./config/env');
+const express=require('express'),cors=require('cors'),helmet=require('helmet'),rateLimit=require('express-rate-limit');
+const config=require('./config/env'),db=require('./config/db');
+const {notFound,errorHandler}=require('./middleware/errors');
+const app=express();
+app.use(helmet());
+app.use(cors({origin:config.frontendUrl,credentials:false}));
+app.use(express.json({limit:'1mb'}));
+app.use('/api/auth',rateLimit({windowMs:15*60*1000,limit:100,standardHeaders:true,legacyHeaders:false}));
+app.get('/api/health',async(req,res)=>{try{await db.query('SELECT 1');res.json({status:'ok',service:'AquaGuard API',database:'connected'});}catch{res.status(503).json({status:'error',database:'unavailable'});}});
+app.use('/api/auth',require('./routes/auth.routes'));
+app.use('/api/sites',require('./routes/sites.routes'));
+app.use('/api/devices',require('./routes/devices.routes'));
+app.use('/api/telemetry',require('./routes/telemetry.routes'));
+app.use('/api/alerts',require('./routes/alerts.routes'));
+app.use('/api/dashboard',require('./routes/dashboard.routes'));
+app.use(notFound);app.use(errorHandler);
+app.listen(config.port,()=>console.log(`AquaGuard API running at http://localhost:${config.port}`));
